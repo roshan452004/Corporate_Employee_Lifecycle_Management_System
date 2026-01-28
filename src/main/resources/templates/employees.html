@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <title>Employees</title>
+</head>
+<body>
+<h2>Employee List</h2>
+
+<p>Logged in as: <span sec:authentication="name"></span></p>
+<p>Roles: <span sec:authentication="principal.authorities"></span></p>
+<a th:if="${#authorization.expression('hasRole(''ADMIN'')')}" th:href="@{/employees/new}">Add New Employee</a>
+
+<table border="1">
+    <tr>
+        <th>ID</th><th>First Name</th><th>Last Name</th><th>Email</th><th>Department</th><th>Actions</th>
+    </tr>
+    <tr th:each="emp : ${employees}">
+        <td th:text="${emp.id}"></td>
+        <td th:text="${emp.firstName}"></td>
+        <td th:text="${emp.lastName}"></td>
+        <td th:text="${emp.email}"></td>
+        <td th:text="${emp.department}"></td>
+        <td>
+            <span sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/employees/edit/{id}(id=${emp.id})}">Edit</a>
+                <a th:href="@{/employees/delete/{id}(id=${emp.id})}">Delete</a>
+            </span>
+            <span sec:authorize="hasRole('USER')">
+                View
+            </span>
+        </td>
+    </tr>
+</table>
+
+<h3 th:if="${#authorization.expression('hasRole(''ADMIN'')')}">Add Employee</h3>
+<form th:action="@{/employees}" th:object="${employee}" method="post" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+    <input type="text" th:field="*{firstName}" placeholder="First Name"/>
+    <input type="text" th:field="*{lastName}" placeholder="Last Name"/>
+    <input type="text" th:field="*{email}" placeholder="Email"/>
+    <input type="text" th:field="*{department}" placeholder="Department"/>
+    <button type="submit">Add</button>
+</form>
+</body>
+</html>
